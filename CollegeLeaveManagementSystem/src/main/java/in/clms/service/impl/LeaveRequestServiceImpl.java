@@ -5,6 +5,7 @@ import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -12,6 +13,8 @@ import java.nio.file.Path;
 
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
+
+import com.cloudinary.utils.ObjectUtils;
 
 import in.clms.dto.LeaveRequestDTO;
 import in.clms.enums.LeaveStatus;
@@ -25,6 +28,7 @@ import in.clms.repository.LeaveRequestRepository;
 import in.clms.repository.StaffsRepository;
 import in.clms.repository.StudentsRepository;
 import in.clms.service.EmailService;
+import in.clms.service.ICloudinaryService;
 import in.clms.service.LeaveRequestService;
 import in.clms.service.ParentApprovalService;
 import lombok.AllArgsConstructor;
@@ -38,6 +42,7 @@ public class LeaveRequestServiceImpl implements LeaveRequestService {
 	private final EmailService emailService;
 	private final StaffsRepository staffsRepository;
 	private final ParentApprovalService parentApprovalService;
+	private final ICloudinaryService cloudinary;
 
 	// Apply Leave
 
@@ -139,33 +144,27 @@ public class LeaveRequestServiceImpl implements LeaveRequestService {
 
 		try {
 
-			String uploadDirectory = "uploads/medical-certificates";
+            if (medicalFile == null || medicalFile.isEmpty()) {
+                throw new RuntimeException("Medical file is empty");
+            }
 
-			Path uploadPath = Paths.get(uploadDirectory);
+            Map<?, ?> uploadResult = cloudinary.uploader().upload(
+                medicalFile.getBytes(),
+                ObjectUtils.asMap(
+                    "folder", "CLMS/medical-certificates",
+                    "resource_type", "auto"
+                )
+            );
 
-			// Create directory if it doesnt exist
-			if (!Files.exists(uploadPath)) {
+            return uploadResult.get("secure_url").toString();
 
-				Files.createDirectories(uploadPath);
-			}
+        } catch (IOException e) {
 
-			// Original file name
-			String originalFileName = medicalFile.getOriginalFilename();
-
-			// Create unique file name
-			String fileName = UUID.randomUUID() + "_" + originalFileName;
-
-			Path filePath = uploadPath.resolve(fileName);
-
-			// Save file
-			Files.copy(medicalFile.getInputStream(), filePath);
-
-			return filePath.toString();
-
-		} catch (IOException e) {
-
-			throw new RuntimeException("Failed to upload medical certificate");
-		}
+            throw new RuntimeException(
+                "Failed to upload medical certificate to Cloudinary", e
+            );
+        }
+    
 	}
 
 	// Get Leave By ID

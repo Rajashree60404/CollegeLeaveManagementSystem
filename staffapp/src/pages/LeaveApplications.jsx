@@ -28,7 +28,7 @@ export default function LeaveApplications() {
 
   const staff = JSON.parse(sessionStorage.getItem("staff") || "{}");
 
-  // FETCH LEAVE APPLICATIONS USING TANSTACK QUERY
+  
   const {
     data: applications = [],
     isPending: loading,
@@ -52,7 +52,6 @@ export default function LeaveApplications() {
     refetchInterval: 5000
   });
 
-  // APPROVE OR REJECT USING TANSTACK MUTATION
   const leaveMutation = useMutation({
     mutationFn: async ({ leaveId, status }) => {
       if (status === "APPROVED") {
@@ -95,13 +94,11 @@ export default function LeaveApplications() {
     }
   });
 
-  // OPEN CUSTOM CONFIRMATION DIALOG
   const handleLeaveStatus = (leave, status) => {
     const parentStatus = String(
       leave.parentStatus || leave.parent_status || "PENDING"
     ).toUpperCase();
 
-    // Block BOTH approval and rejection until parent approval
     if (parentStatus !== "APPROVED") {
       setError(
         "Parent has not approved this leave request yet. Staff cannot approve or reject it."

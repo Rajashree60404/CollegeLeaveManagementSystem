@@ -53,7 +53,7 @@ public class LeaveRequest {
     @Column(name = "leave_type", length = 20)
     private LeaveType leaveType=LeaveType.NORMAL;
 
-    @Column(name = "medical_file")
+    @Column(name = "medical_file",length=2048)
     private String medicalFile;
 
     @Enumerated(EnumType.STRING)
