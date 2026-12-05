@@ -19,23 +19,36 @@ public class ICloudinaryService {
 	}
 
 	// Upload file to Cloudinary
-	public Map<?, ?> uploadFile(MultipartFile file, String folder) throws IOException {
+	// Upload file to Cloudinary
+	public Map<?, ?> uploadFile(MultipartFile file, String folder)
+	        throws IOException {
 
-		if (file == null || file.isEmpty()) {
-			throw new IllegalArgumentException("File cannot be empty");
-		}
+	    if (file == null || file.isEmpty()) {
+	        throw new IllegalArgumentException("File cannot be empty");
+	    }
 
-		return cloudinary.uploader().upload(file.getBytes(), ObjectUtils.asMap("folder", "clms/" + folder,
-				"resource_type", "auto", "use_filename", true, "unique_filename", true));
+	    return cloudinary.uploader().upload(
+	        file.getBytes(),
+	        ObjectUtils.asMap(
+	            "folder", "clms/" + folder,
+	            "resource_type", "auto",
+	            "use_filename", true,
+	            "unique_filename", true
+	        )
+	    );
 	}
 
 	// Delete file from Cloudinary
-	public Map<?, ?> deleteFile(String publicId, String resourceType) throws Exception {
+	public Map<?, ?> deleteFile(String publicId, String resourceType)
+	        throws Exception {
 
-		if (publicId == null || publicId.isBlank()) {
-			throw new IllegalArgumentException("Public ID is required");
-		}
+	    if (publicId == null || publicId.isBlank()) {
+	        throw new IllegalArgumentException("Public ID is required");
+	    }
 
-		return cloudinary.uploader().destroy(publicId, ObjectUtils.asMap("resource_type", resourceType));
+	    return cloudinary.uploader().destroy(
+	        publicId,
+	        ObjectUtils.asMap("resource_type", resourceType)
+	    );
 	}
 }

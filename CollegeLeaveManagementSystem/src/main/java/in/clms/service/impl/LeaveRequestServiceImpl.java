@@ -142,31 +142,29 @@ public class LeaveRequestServiceImpl implements LeaveRequestService {
 
 	private String saveMedicalFile(MultipartFile medicalFile) {
 
-		try {
+	    try {
 
-            if (medicalFile == null || medicalFile.isEmpty()) {
-                throw new RuntimeException("Medical file is empty");
-            }
+	        if (medicalFile == null || medicalFile.isEmpty()) {
+	            throw new IllegalArgumentException(
+	                "Medical file is empty"
+	            );
+	        }
 
-            Map<?, ?> uploadResult = cloudinary.uploader().upload(
-                medicalFile.getBytes(),
-                ObjectUtils.asMap(
-                    "folder", "CLMS/medical-certificates",
-                    "resource_type", "auto"
-                )
-            );
+	        Map<?, ?> uploadResult =
+	                cloudinary.uploadFile(
+	                    medicalFile,
+	                    "medical-certificates"
+	                );
 
-            return uploadResult.get("secure_url").toString();
+	        return uploadResult.get("secure_url").toString();
 
-        } catch (IOException e) {
+	    } catch (IOException e) {
 
-            throw new RuntimeException(
-                "Failed to upload medical certificate to Cloudinary", e
-            );
-        }
-    
+	        throw new RuntimeException(
+	            "Failed to upload medical certificate to Cloudinary", e
+	        );
+	    }
 	}
-
 	// Get Leave By ID
 	@Override
 	public LeaveRequestDTO getLeaveById(Long id) {
